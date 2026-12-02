@@ -451,6 +451,8 @@ void unbound_key(int code);
 bool changes_something(functionptrtype f);
 void suck_up_input_and_paste_it(void);
 void inject(char *burst, size_t count);
+void paste_from_win_clipboard(void);
+
 
 /* Most functions in prompt.c. */
 size_t get_statusbar_page_start(size_t base, size_t column);

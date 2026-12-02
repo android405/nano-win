@@ -660,7 +660,8 @@ void make_modern_bindings(bool putathead)
 #endif
 	add_to_sclist(MMAIN, "^X", 0, cut_text);
 	add_to_sclist(MMAIN, "^C", 0, copy_text);
-	add_to_sclist(MMAIN, "^V", 0, paste_text);
+	add_to_sclist(MMAIN, "^V", 0, paste_from_win_clipboard);
+
 #if defined(NANO_TINY) && defined(ENABLE_SPELLER)
 	add_to_sclist(MMAIN, "^E", 0, do_spell);
 #endif
@@ -1406,6 +1407,7 @@ void shortcut_init(void)
 #else
 	add_to_sclist(MMOST, "M-6", 0, copy_text);
 	add_to_sclist(MMOST, "^U", 0, paste_text);
+	add_to_sclist(MMAIN, "M-V", 0, paste_from_win_clipboard);
 #endif
 	add_to_sclist(MMAIN|MBROWSER|MHELP, "M-B", 0, do_findprevious);
 	add_to_sclist(MMAIN|MBROWSER|MHELP, "M-F", 0, do_findnext);

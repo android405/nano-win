@@ -1458,6 +1458,84 @@ void suck_up_input_and_paste_it(void)
 }
 #endif
 
+/* Read UTF-16 text from the Windows clipboard, convert to UTF-8, and paste it. */
+void paste_from_win_clipboard(void)
+{
+	if (ISSET(VIEW_MODE)) {
+		print_view_warning();
+		return;
+	}
+
+	if (!OpenClipboard(NULL)) {
+		statusline(ALERT, _("Cannot open clipboard"));
+		return;
+	}
+
+	HANDLE hData = GetClipboardData(CF_UNICODETEXT);
+	if (hData == NULL) {
+		CloseClipboard();
+		statusline(ALERT, _("Clipboard is empty"));
+		return;
+	}
+
+	const wchar_t *wtext = (const wchar_t *)GlobalLock(hData);
+	if (wtext == NULL) {
+		CloseClipboard();
+		statusline(ALERT, _("Cannot lock clipboard"));
+		return;
+	}
+
+	int utf8_len = WideCharToMultiByte(CP_UTF8, 0, wtext, -1, NULL, 0, NULL, NULL);
+	if (utf8_len <= 1) {
+		GlobalUnlock(hData);
+		CloseClipboard();
+		statusline(ALERT, _("Clipboard is empty"));
+		return;
+	}
+
+	char *utf8_buf = nmalloc((size_t)utf8_len);
+	WideCharToMultiByte(CP_UTF8, 0, wtext, -1, utf8_buf, utf8_len, NULL, NULL);
+
+	GlobalUnlock(hData);
+	CloseClipboard();
+
+	linestruct *was_cutbuffer = cutbuffer;
+	linestruct *line = make_new_node(NULL);
+	size_t index = 0;
+
+	line->data = copy_of("");
+	cutbuffer = line;
+
+	for (const char *p = utf8_buf; *p != '\0'; p++) {
+		unsigned char ch = (unsigned char)*p;
+
+		if (ch == '\r') {
+			if (*(p + 1) == '\n')
+				p++;
+			line->next = make_new_node(line);
+			line = line->next;
+			line->data = copy_of("");
+			index = 0;
+		} else if (ch == '\n') {
+			line->next = make_new_node(line);
+			line = line->next;
+			line->data = copy_of("");
+			index = 0;
+		} else if (ch >= 0x20 || ch == '\t') {
+			line->data = nrealloc(line->data, index + 2);
+			line->data[index++] = (char)ch;
+			line->data[index] = '\0';
+		}
+	}
+
+	free(utf8_buf);
+
+	paste_text();
+
+	free_lines(cutbuffer);
+	cutbuffer = was_cutbuffer;
+}
+
 /* Insert the given short burst of bytes into the edit buffer. */
 void inject(char *burst, size_t count)
 {

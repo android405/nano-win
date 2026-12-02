@@ -1375,6 +1375,13 @@ int parse_kbinput(WINDOW *frame)
 			if (keycode == operatorminus)  return '-';
 			if (keycode == operatorplus)   return '+';
 	}
+			if ((GetAsyncKeyState(VK_MENU) & 0x8000) && (GetAsyncKeyState('V') & 0x8000)) {
+				meta_key = TRUE;
+				return 'v';
+			}
+			
+			if ((GetAsyncKeyState(VK_CONTROL) & 0x8000) && (GetAsyncKeyState('V') & 0x8000))
+			return 22;
 
 	return keycode;
 }

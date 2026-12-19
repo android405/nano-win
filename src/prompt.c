@@ -23,6 +23,10 @@
 
 #include <string.h>
 
+#define WIN32_LEAN_AND_MEAN 1
+#include <windows.h>
+
+
 static char *prompt = NULL;
 		/* The prompt string used for status-bar questions. */
 static size_t typing_x = HIGHEST_POSITIVE;
@@ -717,6 +721,15 @@ int ask_user(bool withall, const char *question)
 
 		/* When not replacing, show the cursor while waiting for a key. */
 		kbinput = get_kbinput(footwin, !withall);
+
+		if (!(GetAsyncKeyState(VK_CONTROL) & 0x8000) && !(GetAsyncKeyState(VK_MENU) & 0x8000)) {
+			if (GetAsyncKeyState('Y') & 0x8000)
+				kbinput = 'y';
+			else if (GetAsyncKeyState('N') & 0x8000)
+				kbinput = 'n';
+			else if (GetAsyncKeyState('A') & 0x8000)
+				kbinput = 'a';
+		}
 
 #ifndef NANO_TINY
 		if (kbinput == THE_WINDOW_RESIZED)

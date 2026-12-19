@@ -1375,18 +1375,31 @@ int parse_kbinput(WINDOW *frame)
 			if (keycode == operatorminus)  return '-';
 			if (keycode == operatorplus)   return '+';
 	}
-			if ((GetAsyncKeyState(VK_MENU) & 0x8000) && (GetAsyncKeyState('V') & 0x8000)) {
-				meta_key = TRUE;
-				return 'v';
+	
+			if ((GetAsyncKeyState(VK_MENU) & 0x8000) && !(GetAsyncKeyState(VK_CONTROL) & 0x8000)) {
+				for (int ch = 'A'; ch <= 'Z'; ch++) {
+					if (GetAsyncKeyState(ch) & 0x8000) {
+						meta_key = TRUE;
+						return ch - 'A' + 'a';
+					}	
+				}
 			}
 
-			if (ISSET(MODERN_BINDINGS) &&
-				(GetAsyncKeyState(VK_CONTROL) & 0x8000) &&
+			if ((GetAsyncKeyState(VK_CONTROL) & 0x8000) &&
 				!(GetAsyncKeyState(VK_MENU) & 0x8000) &&
-				!(GetAsyncKeyState(VK_SHIFT) & 0x8000) &&
-				(GetAsyncKeyState('V') & 0x8000)) {
-				return 22;
+				!(GetAsyncKeyState(VK_SHIFT) & 0x8000)) {
+				for (int ch = 'A'; ch <= 'Z'; ch++) {
+					if (GetAsyncKeyState(ch) & 0x8000) {
+						if (ch == 'V' && !ISSET(MODERN_BINDINGS))
+							break;
+						return ch - 'A' + 1;
+					}
+				}
 			}
+
+			if (keycode > 0xFF)
+				return ERR;
+	
 	return keycode;
 }
 

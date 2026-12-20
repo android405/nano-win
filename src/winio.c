@@ -1396,8 +1396,16 @@ int parse_kbinput(WINDOW *frame)
 					}
 				}
 			}
+				if (currmenu == MYESNO && !(GetAsyncKeyState(VK_CONTROL) & 0x8000) && !(GetAsyncKeyState(VK_MENU) & 0x8000)) {
+					if (GetAsyncKeyState('Y') & 0x8001)
+						return 'y';
+					if (GetAsyncKeyState('N') & 0x8001)
+						return 'n';
+					if (GetAsyncKeyState('A') & 0x8001)
+						return 'a';
+				}	
 
-			if (keycode > 0xFF)
+			if (keycode > KEY_MAX)
 				return ERR;
 	
 	return keycode;
